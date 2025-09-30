@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+        <h1>Gestione Album </h1>
+
+    <!-- CRUD CONTENITORE -->
+    <div class="crud-container">
+        <!-- Aggiunta album -->
+        <div class="box">
+        <h2>Aggiungi nuovo album</h2>
+        <input type="text" id="titolo-nuovo" placeholder="Titolo album" />
+        <input type="number" id="utente-nuovo" placeholder="ID utente" />
+        <button onclick="aggiungiAlbum()">Aggiungi</button>
+        </div>
+
+        <!-- Aggiornamento album -->
+        <div class="box">
+        <h2>Aggiorna album</h2>
+        <input type="number" id="update-id" placeholder="ID album da aggiornare" />
+        <input type="text" id="update-title" placeholder="Titolo nuovo" />
+        <input type="number" id="update-userId" placeholder="ID utente" />
+        <button onclick="aggiornaAlbum()">Aggiorna</button>
+        </div>
+
+        <!-- Cancellazione album -->
+        <div class="box">
+        <h2>Cancella album</h2>
+        <input type="number" id="delete-id" placeholder="ID album da cancellare" />
+        <button class="btn-danger" onclick="cancellaAlbum()">Cancella</button>
+        </div>
+    </div>
+
+    <!-- Messaggi di stato -->
+    <div id="messaggio" class="messaggio"></div>
+
+    <h1>Visualizza dettagli Album</h1>
+    <div class="search-box">
+        <input type="number" id="albumId" placeholder="Inserisci ID album" min="1">
+        <button onclick="getAlbum()">Cerca</button>
+    </div>
+    <div id="result"></div>
+
+
+    <script>
+        function mostraMessaggio(testo, tipo = "successo") {
+            const div = document.getElementById("messaggio");
+            div.textContent = testo;
+            div.className = `messaggio ${tipo}`;
+            setTimeout(() => {
+                div.textContent = "";
+                div.className = "messaggio";
+            }, 3000);
+        }
+
+        async function aggiungiAlbum() {
+            const titolo = document.getElementById("titolo-nuovo").value;
+            const utente = document.getElementById("utente-nuovo").value;
+
+            if (!titolo || !utente) {
+                mostraMessaggio("Inserisci titolo e ID utente!", "errore");
+                return;
+            }
+
+            try {
+                await fetch("https://jsonplaceholder.typicode.com/photos", {
+                method: "POST",
+                body: JSON.stringify({ title: titolo, userId: utente }),
+                headers: { "Content-type": "application/json; charset=UTF-8" },
+                });
+
+                mostraMessaggio("Album aggiunto con successo!");
+                document.getElementById("titolo-nuovo").value = "";
+                document.getElementById("utente-nuovo").value = "";
+            } catch (errore) {
+                mostraMessaggio("Errore nell'aggiunta dell'album!", "errore");
+                console.error(errore);
+            }
+        }
+
+        async function aggiornaAlbum() {
+        const id = document.getElementById("update-id").value;
+        const title = document.getElementById("update-title").value;
+        const userId = document.getElementById("update-userId").value;
+
+        if (!id || !title || !userId) {
+            mostraMessaggio("Compila tutti i campi richiesti per aggiornare!", "errore");
+            return;
+        }
+
+        try {
+            await fetch(`https://jsonplaceholder.typicode.com/photos/${id}`, {
+                method: "PUT",
+                body: JSON.stringify({ id: id, title: title, userId: userId }),
+                headers: { "Content-type": "application/json; charset=UTF-8" },
+                });
+
+                mostraMessaggio(`Album con ID ${id} aggiornato con successo!`);
+            } catch (errore) {
+                mostraMessaggio("Errore durante l'aggiornamento!", "errore");
+                console.error(errore);
+            }
+        }
+
+        async function cancellaAlbum() {
+        const id = document.getElementById("delete-id").value;
+
+        if (!id) {
+            mostraMessaggio("Inserisci un ID da cancellare!", "errore");
+            return;
+        }
+
+        try {
+            await fetch(`https://jsonplaceholder.typicode.com/photos/${id}`, {
+                method: "DELETE",
+                });
+
+                mostraMessaggio(`Album con ID ${id} cancellato con successo!`);
+                document.getElementById("delete-id").value = "";
+            } catch (errore) {
+                mostraMessaggio("Errore durante la cancellazione!", "errore");
+                console.error(errore);
+            }
+        }
+
+        async function getAlbum() {
+        const albumId = document.getElementById("albumId").value;
+        if (!albumId) return;
+
+        document.getElementById("result").innerHTML = "<em>Caricamento...</em>";
+
+        try {
+            const albumRes = await fetch(`https://jsonplaceholder.typicode.com/photos/${albumId}`);
+            if (!albumRes.ok) {
+            document.getElementById("result").innerHTML = "Album non trovato.";
+            return;
+            }
+
+            const album = await albumRes.json();
+
+            document.getElementById("result").innerHTML = `
+            <h2>Album #${album.id}</h2>
+            <div><strong>Titolo:</strong> ${album.title}</div>
+            <div><strong>User ID:</strong> ${album.userId}</div>
+            `;
+        } catch (error) {
+            document.getElementById("result").innerHTML = "Errore nel recupero dei dati.";
+            console.error(error);
+        }
+        }
+    </script>
+</body>
+</html>
